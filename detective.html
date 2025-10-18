@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neon Tic Tac Toe</title>
+<style>
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center, #3a0068, #1b0033);
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .start-screen, .game-container {
+    text-align: center;
+  }
+
+  .start-screen button {
+    font-size: 2rem;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 20px;
+    background: linear-gradient(45deg, #ff00cc, #3333ff);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 0 20px #ff00cc;
+    transition: transform 0.2s ease;
+  }
+
+  .start-screen button:hover {
+    transform: scale(1.1);
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    background: #25004a;
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    cursor: pointer;
+    box-shadow: inset 0 0 15px #000;
+  }
+
+  .cell.X {
+    color: #00aaff;
+    text-shadow: 0 0 15px #00aaff;
+  }
+
+  .cell.O {
+    color: #ff00aa;
+    text-shadow: 0 0 15px #ff00aa;
+  }
+
+  .winner {
+    margin-top: 15px;
+    font-size: 1.5rem;
+    text-shadow: 0 0 10px #fff;
+  }
+
+  @media (max-width: 600px) {
+    .board {
+      grid-template-columns: repeat(3, 80px);
+      grid-template-rows: repeat(3, 80px);
+      gap: 8px;
+    }
+    .cell {
+      width: 80px;
+      height: 80px;
+      font-size: 2.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="start-screen" id="startScreen">
+  <h1>Neon Tic Tac Toe</h1>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<div class="game-container" id="gameContainer" style="display:none;">
+  <div class="board" id="board"></div>
+  <div class="winner" id="winnerText"></div>
+</div>
+
+<script>
+  const boardElement = document.getElementById("board");
+  const winnerText = document.getElementById("winnerText");
+  let currentPlayer = "X";
+  let gameActive = true;
+  let board = ["", "", "", "", "", "", "", "", ""];
+
+  function startGame() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameContainer").style.display = "block";
+    renderBoard();
+  }
+
+  function renderBoard() {
+    boardElement.innerHTML = "";
+    board.forEach((cell, index) => {
+      const cellDiv = document.createElement("div");
+      cellDiv.classList.add("cell");
+      if (cell) cellDiv.classList.add(cell);
+      cellDiv.textContent = cell;
+      cellDiv.addEventListener("click", () => handleMove(index));
+      boardElement.appendChild(cellDiv);
+    });
+  }
+
+  function handleMove(index) {
+    if (!gameActive || board[index]) return;
+    board[index] = currentPlayer;
+    renderBoard();
+    if (checkWinner()) {
+      winnerText.textContent = `${currentPlayer} Wins!`;
+      gameActive = false;
+      setTimeout(resetGame, 2000);
+    } else if (board.every(cell => cell)) {
+      winnerText.textContent = `It's a Draw!`;
+      gameActive = false;
+      setTimeout(resetGame, 2000);
+    } else {
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+    }
+  }
+
+  function checkWinner() {
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+    return winPatterns.some(pattern => {
+      const [a, b, c] = pattern;
+      return board[a] && board[a] === board[b] && board[a] === board[c];
+    });
+  }
+
+  function resetGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+    winnerText.textContent = "";
+    renderBoard();
+  }
+</script>
+
+</body>
+</html>
